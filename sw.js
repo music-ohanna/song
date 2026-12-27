@@ -1,0 +1,6 @@
+// 인터넷이 되면 새 파일을 받고, 안 되면 저장해 둔 파일을 쓴다
+const C = 'sungga-10', FILES = ['index.html', 'songs.js', 'app.js', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const FONTS = ['https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Bold.woff2', 'https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Medium.woff2'];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => { FONTS.forEach(f => c.add(f).catch(() => {})); return c.addAll(FILES); }).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('sungga-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { if (FONTS.includes(e.request.url)) return e.respondWith(caches.match(e.request.url).then(m => m || fetch(e.request))); if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return; e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request).then(m => m || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())))); });
