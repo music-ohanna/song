@@ -43,7 +43,6 @@ function start(slot, from) {
   const bus = ac.createGain(); bus.connect(out); bus.connect(room);
   const P = play = { song, bus, live: new Set(), tr: slot.tr, speed: slot.speed / 100, i: 0, pos: 0, time: ac.currentTime + .15, map: [], fading: false };
   P.map.push({ time: P.time, pos: 0, speed: P.speed });
-  requestAnimationFrame(() => bounce(P));
   P.cueT = setInterval(() => cue(P), 40);
   if (from) seek(P, from);
   P.timer = setInterval(() => tick(P), 200); tick(P); awake(true);
@@ -75,15 +74,13 @@ function cue(P) {
   const el = $('#count'); let txt = '', name = '';
   if (P === play && !P.fading) { const p = nowPos(P) - (ac.outputLatency || 0) * P.speed, b = P.song.beat; for (const m of P.song.marks) if (m.cue) { const k = (m.t - p) / b; if (k > 0 && k <= 3) { txt = String(4 - Math.ceil(k)); name = m.name; } else if (k <= 0 && k > -1.5) { txt = '시작!'; name = m.name; } } }
   if (el.dataset.k !== name + txt) { el.dataset.k = name + txt; $('#cName').textContent = name; $('#cNum').textContent = txt; el.classList.toggle('show', !!txt); $('#head').classList.toggle('dim', !!txt); }
-  let bi = -1; if (P === play) { const p = nowPos(P) - (ac.outputLatency || 0) * P.speed; for (const b of P.song.beats) { if (b.t > p + .01) break; bi = b.i; } }
-  if (P.bi !== bi) { P.bi = bi; [...$('#beats').children].filter(x => !x.matches('.ball')).forEach((x, i) => x.classList.toggle('on', i === bi)); }
   if (P !== play) clearInterval(P.cueT);
 }
 function finish(P, natural) {
   if (play !== P) return; play = null; clearInterval(P.timer); clearTimeout(P.fadeT); awake(false);
   const t = ac.currentTime; P.bus.gain.cancelScheduledValues(t); P.bus.gain.setTargetAtTime(0, t, natural ? .3 : .02);
   setTimeout(() => { P.live.forEach(r => { try { r.o.stop(); } catch (e) {} }); P.bus.disconnect(); }, natural ? 2000 : 200);
-  drawPlayer(natural ? '연주가 끝났습니다' : '멈췄습니다');
+  drawPlayer();
 }
 const FADE = 6;
 function resume() {
@@ -118,10 +115,10 @@ function leave(name, go) {
   if (ask === name) { ask = ''; toast(''); finish(play, false); return go(); }
   ask = name; toast('연주 중입니다. 한 번 더 누르면 연주를 끝내고 ' + name + ' 화면으로 갑니다');
 }
-function back() { page === 'lyrics' ? openPlayer() : leave('첫', home); }
+function back() { leave('첫', home); }
 $('#navBack').onclick = back;
 $('#nav').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; if (play && i === cur) return scrollTo(0, 0); leave(NAMES[i], () => { cur = i; if (has(slots[i].num)) return openPlayer(); home(); $('#no' + i).focus(); }); };
-addEventListener('popstate', () => { if (page === 'home') return; if (play || page === 'lyrics') history.pushState({ in: 1 }, ''); back(); });
+addEventListener('popstate', () => { if (page === 'home') return; if (play) history.pushState({ in: 1 }, ''); back(); });
 function home() {
   $('#cards').innerHTML = slots.map((s, i) => `<li class="c${i}"><label class="part" for="no${i}">${NAMES[i]}</label><input class="no" id="no${i}" data-i="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="번호" aria-label="${NAMES[i]} 성가 번호" value="${s.num || ''}"><button class="go" data-i="${i}">▶\uFE0E 연주</button><p class="name" aria-live="polite"></p></li>`).join('');
   slots.forEach((s, i) => check(i)); show('home');
@@ -146,50 +143,24 @@ function drawPlayer(msg) {
   const b0 = bpmOf(s), r = $('#tempo'); r.min = Math.round(b0 * .6); r.max = Math.round(b0 * 1.4); r.value = Math.round(b0 * s.speed / 100);
   drawTempo(+r.value, b0);
   $('#veV').textContent = versesOf(s) + '절';
-  $('#player').classList.toggle('on', on); $('#verses').hidden = on; $('#edit').hidden = on;
+  $('#player').classList.toggle('on', on); $('#verses').hidden = on;
   $('#start').hidden = on; $('#stop').hidden = !on; $('#go').hidden = !(on && play.fading);
   $('#stop').innerHTML = on && play.fading ? '<i class="sq"></i>지금 멈춤' : '<i class="sq"></i>정지';
-  if (!on) { from = 0; drawLyric(1); drawBeats(s.num); $('#seek').value = 0; $('#now').textContent = msg || '준비되었습니다'; }
+  if (!on) { from = 0; $('#seek').value = 0; $('#now').textContent = msg || ''; }
 }
 let from = 0, drag = false;
-function progress(P) { if (drag) return; const p = nowPos(P); $('#seek').value = Math.min(1000, p / P.song.dur * 1000); let m = P.song.marks[0]; for (const x of P.song.marks) if (x.t <= p + .02) m = x; $('#now').textContent = P.fading ? '소리가 서서히 줄어듭니다' : m.name; let v = 1; for (const x of P.song.marks) if (x.t <= p + 1.2) v = x.v; drawLyric(v); }
+function progress(P) { if (drag) return; const p = nowPos(P); $('#seek').value = Math.min(1000, p / P.song.dur * 1000); let m = P.song.marks[0]; for (const x of P.song.marks) if (x.t <= p + .02) m = x; $('#now').textContent = P.fading ? '소리가 서서히 줄어듭니다' : m.name; }
 function drawTempo(v, b0) { $('#spV').textContent = '♩ = ' + v; $('#spO').textContent = v === b0 ? '빠르기' : '빠르기 (원래 ' + b0 + ')'; }
 
-/* 가사: 사용자가 적은 것은 이 기기에만 저장. 허락받은 가사는 songs.js의 lyrics에 넣으면 나온다 */
-const LKEY = 'sungga-lyrics';
-let words = {}; try { words = JSON.parse(localStorage.getItem(LKEY)) || {}; } catch (e) {}
-const wordsOf = n => words[n] || (SONGS[n] && SONGS[n].lyrics) || '';
-const split = t => { t = t.replace(/\r/g, '').trim(); if (!t) return []; let a = t.split(/\n[ \t]*\n+/); if (a.length === 1) a = t.split(/\n(?=\s*\d+\s*[.절)])/); return a.map(x => x.trim().replace(/^\d+\s*[.절)]\s*/, '')); };
-function drawLyric(v) {
-  const a = split(wordsOf(slots[cur].num)), x = a.length ? a[Math.min(v, a.length) - 1] : '', key = slots[cur].num + '|' + v + '|' + x + !!play; if ($('#lyric').dataset.k === key) return; $('#lyric').dataset.k = key;
-  $('#lyric').hidden = !x; $('#lyric').textContent = ''; if (!x) return;
-  const h = document.createElement('b'); h.textContent = Math.min(v, a.length) + '절'; $('#lyric').append(h, x);
-}
-$('#edit').onclick = () => { const n = slots[cur].num; $('#wTitle').textContent = n + ' 가사'; $('#words').value = wordsOf(n); show('lyrics'); };
-$('#wSave').onclick = () => { const n = slots[cur].num, t = $('#words').value.trim(); if (t) words[n] = t; else delete words[n]; try { localStorage.setItem(LKEY, JSON.stringify(words)); } catch (e) { alert('저장하지 못했습니다'); return; } openPlayer(); };
-$('#wBack').onclick = () => openPlayer();
 $('#start').onclick = () => { try { start(slots[cur], from); drawPlayer(); } catch (e) { drawPlayer('연주할 수 없습니다: ' + e.message); } };
 $('#go').onclick = resume;
 // 한 번 누르면 서서히 끝나고, 줄어드는 동안 다시 누르면 바로 멈춘다(손 떨림으로 두 번 눌린 것은 무시)
 $('#stop').onclick = () => { if (!play) return; if (!play.fading) fade(); else if (Date.now() - play.fadeAt > 1000) finish(play, false); };
 $('#seek').oninput = e => { // 끄는 동안에는 자리 이름만 보여 주고, 놓으면 옮긴다
   drag = true; const S = play ? play.song : build(slots[cur].num, versesOf(slots[cur])), p = e.target.value / 1000 * S.dur; let m = S.marks[0]; for (const x of S.marks) if (x.t <= p + .02) m = x;
-  $('#now').textContent = m.name + '부터'; drawLyric(m.v);
+  $('#now').textContent = m.name + '부터';
 };
 $('#seek').onchange = e => { drag = false; const S = play ? play.song : build(slots[cur].num, versesOf(slots[cur])), p = Math.min(e.target.value / 1000 * S.dur, S.dur - 2); if (play) { seek(play, p); drawPlayer(); progress(play); } else from = p; };
-/* 박자: 공이 튀어 박마다 발판에 닿는다. 첫 박 발판은 크고, 4박자의 셋째 박은 중간 크기 */
-function drawBeats(n) { const m = SONGS[n] ? SONGS[n].meter : 0; $('#beats').innerHTML = Array.from({ length: m }, (_, i) => `<li class="${i === 0 ? 's' : m === 4 && i === 2 ? 'm' : 'w'}"></li>`).join('') + (m ? '<li class="ball"></li>' : ''); ball(0, 0, 0); }
-function ball(i, j, f) { // i번 발판에서 j번 발판으로 f만큼(0~1) 가는 중
-  const el = $('#beats .ball'), p = $('#beats').children; if (!el || !p[i] || !p[j]) return;
-  const x = k => p[k].offsetLeft + p[k].offsetWidth / 2, h = still.matches ? 0 : 4 * f * (1 - f) * 34;
-  el.style.transform = `translate(${x(i) + (x(j) - x(i)) * (still.matches ? 0 : f) - 11}px, ${-h}px)`;
-}
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-function bounce(P) {
-  if (P !== play) return; const p = nowPos(P) - (ac.outputLatency || 0) * P.speed, B = P.song.beats; let k = -1; while (k + 1 < B.length && B[k + 1].t <= p) k++;
-  if (k >= 0 && B[k].i >= 0) { let n = k + 1; while (n < B.length && B[n].i < 0) n++; const q = B[n]; if (q) ball(B[k].i, q.i, Math.min(1, (p - B[k].t) / (q.t - B[k].t))); }
-  requestAnimationFrame(() => bounce(P));
-}
 function setTempo(v) { const s = slots[cur], b0 = bpmOf(s); if (Math.abs(v - b0) < 2) v = b0; s.speed = v / b0 * 100; if (play) play.speed = s.speed / 100; save(); drawTempo(v, b0); }
 $('#tempo').oninput = e => setTempo(+e.target.value);
 $('#tempo').onchange = () => drawPlayer();
