@@ -82,7 +82,7 @@ function finish(P, natural) {
   setTimeout(() => { P.live.forEach(r => { try { r.o.stop(); } catch (e) {} }); P.bus.disconnect(); }, natural ? 2000 : 200);
   drawPlayer();
 }
-const FADE = 12; // 초
+const FADE = 3; // 초
 function resume() {
   const P = play; if (!P || !P.fading) return; clearTimeout(P.fadeT); P.fading = false;
   const t = ac.currentTime, v = P.bus.gain.value; P.bus.gain.cancelScheduledValues(t); P.bus.gain.setValueAtTime(Math.max(.001, v), t); P.bus.gain.linearRampToValueAtTime(1, t + 1.5); drawPlayer();
