@@ -23,16 +23,15 @@
 :root{--navy:#0f2a6b;--ink:#18213d;--c:var(--navy);--line:#aab3ca;--soft:#eef2fa;--brass:#a07a2c}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:700 24px/1.35 "KoPubWorld Dotum","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
-main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(132px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1{font-size:32px;margin:4px 0 16px}
 button{font:inherit;color:var(--c);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;background:#fff;border:3px solid var(--c);border-radius:14px;min-height:64px;cursor:pointer;touch-action:manipulation}
-button:active{background:var(--soft)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:5px solid var(--brass);outline-offset:2px}
 ul{list-style:none;margin:0;padding:0}
 .wide{display:block;width:100%;padding:14px;margin-top:14px;text-align:center}
 .main{border-width:5px;font-size:36px;min-height:104px}
-.main.stop,.main.stop:active{background:var(--c);color:#fff}
+.main.stop{background:var(--c);color:#fff}
 .sq{display:inline-block;width:.85em;height:.85em;background:currentColor;border-radius:4px;margin-right:16px;vertical-align:-.06em}
 i{font-style:normal}.ar{display:block;font-size:34px;line-height:1.05}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:56px;margin:0;background:none;cursor:pointer}
@@ -60,9 +59,10 @@ p{margin:0 0 12px}.light{font-weight:400;font-size:22px}
 #sets .row button{border:2px solid #5d6684;border-radius:32px;color:var(--ink);padding:0;min-height:68px}
 #sets .row b{color:var(--ink);display:block}
 #sets #tempo{height:44px}#sets #tempo::-webkit-slider-thumb{width:34px;height:34px;margin-top:-10px;background:#5d6684;box-shadow:0 0 0 2px #5d6684}#sets #tempo::-moz-range-thumb{width:28px;height:28px;background:#5d6684;box-shadow:0 0 0 2px #5d6684}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:640px;margin:0 auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -3px 12px rgba(0,0,0,.18)}
-#nav button{padding:0;min-height:60px;border-radius:12px}#nav button.sel{background:var(--c);color:#fff}#navBack{color:var(--ink);border-color:#5d6684;font-size:34px;line-height:1}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6;max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;font-size:22px}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;box-shadow:0 -3px 12px rgba(0,0,0,.18);padding:8px 8px calc(4px + env(safe-area-inset-bottom))}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:640px;margin:0 auto}
+#nav button{padding:0;min-height:60px;border-radius:12px}#nav button.sel{background:var(--c);color:#fff}#navHome{--c:#3b4566;font-size:20px;line-height:1.15}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:6;max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;font-size:22px}
 #guide{position:fixed;inset:0;z-index:9}
 #spot{position:fixed;border:5px solid #d9b45a;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)}#spot.none{left:-20px;top:-20px;width:0!important;height:0!important;border:0}
 #gCard{position:fixed;left:12px;right:12px;max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:16px;max-height:calc(100% - 24px);overflow:auto;margin-bottom:env(safe-area-inset-bottom)}
@@ -79,9 +79,13 @@ p{margin:0 0 12px}.light{font-weight:400;font-size:22px}
 .no::placeholder{color:#8088a0;font-size:26px}.no:focus{outline:5px solid #d9b45a;outline-offset:1px}
 #cards .go{height:68px;padding:0;color:var(--c);border-color:var(--c)}
 #cards .name{grid-column:2/4;margin:0;font-size:23px}#cards .none .name{color:#5d6684;font-weight:400}
-.typing #nav{display:none}
-#list li{padding:4px 0;font-weight:400;font-size:21px}#list b{display:inline-block;min-width:52px}
-footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:14px;font-weight:400;color:#5d6684}footer a{color:inherit}
+.typing #dock{display:none}
+footer{text-align:center;font-size:13px;line-height:26px;font-weight:400;color:#5d6684}footer a{color:inherit;display:inline-block;padding:0 6px}
+/* 손대면 반응: 마우스를 올리면 색이 차며 살짝 떠오르고, 누르면 쏙 들어간다 */
+button{transition:background-color .15s,color .15s,transform .12s,box-shadow .15s}
+@media(hover:hover){button:not(:disabled):hover{background:var(--c)!important;color:#fff!important;transform:translateY(-3px);box-shadow:0 6px 14px rgba(15,42,107,.28)}}
+button:not(:disabled):active{background:var(--c)!important;color:#fff!important;transform:scale(.94);box-shadow:none;transition-duration:.03s}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:not(:disabled):hover,button:not(:disabled):active{transform:none}}
 @media(max-width:380px){#cards li{grid-template-columns:62px 1fr 92px;column-gap:8px}#cards .part{font-size:23px}#cards .go{font-size:21px}.no{font-size:38px}}
 </style>
 </head>
@@ -91,8 +95,6 @@ footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-al
   <p class="sub">『가톨릭 성가』 번호 기준</p>
   <ul id="cards"></ul>
   <button class="wide" id="toGuide">사용 방법</button>
-  <section><h2>지금 연주할 수 있는 곡</h2><ul id="list"></ul></section>
-  <footer>문의: <a href="mailto:leeohjj@gmail.com">leeohjj@gmail.com</a></footer>
 </main>
 
 <main id="player" hidden>
@@ -110,9 +112,12 @@ footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-al
   </div>
 </main>
 
+<div id="dock">
 <nav id="nav" aria-label="화면 이동">
-  <button id="navBack" aria-label="앞 화면으로">←</button><button class="c0" data-p="0">입당</button><button class="c1" data-p="1">봉헌</button><button class="c2" data-p="2">성체</button><button class="c3" data-p="3">파견</button>
+  <button id="navHome">첫 화면</button><button class="c0" data-p="0">입당</button><button class="c1" data-p="1">봉헌</button><button class="c2" data-p="2">성체</button><button class="c3" data-p="3">파견</button>
 </nav>
+<footer>문의: <a href="mailto:leeohjj@gmail.com">leeohjj@gmail.com</a></footer>
+</div>
 <div id="toast" role="status" hidden></div>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gT" hidden>
   <div id="spot"></div>

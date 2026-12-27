@@ -82,14 +82,14 @@ function finish(P, natural) {
   setTimeout(() => { P.live.forEach(r => { try { r.o.stop(); } catch (e) {} }); P.bus.disconnect(); }, natural ? 2000 : 200);
   drawPlayer();
 }
-const FADE = 6;
+const FADE = 12; // 초
 function resume() {
   const P = play; if (!P || !P.fading) return; clearTimeout(P.fadeT); P.fading = false;
   const t = ac.currentTime, v = P.bus.gain.value; P.bus.gain.cancelScheduledValues(t); P.bus.gain.setValueAtTime(Math.max(.001, v), t); P.bus.gain.linearRampToValueAtTime(1, t + 1.5); drawPlayer();
 }
 function fade() {
   const P = play; if (!P || P.fading) return; P.fading = true; P.fadeAt = Date.now();
-  const t = ac.currentTime; P.bus.gain.setValueAtTime(1, t); P.bus.gain.exponentialRampToValueAtTime(.001, t + FADE);
+  const t = ac.currentTime; P.bus.gain.setValueAtTime(1, t); for (let i = 1; i <= 24; i++) P.bus.gain.linearRampToValueAtTime(Math.pow(Math.cos(Math.PI / 2 * i / 24), 2), t + FADE * i / 24); // 처음엔 천천히, 끝은 부드럽게
   P.fadeT = setTimeout(() => finish(P, true), FADE * 1000); drawPlayer();
 }
 function setKey(tr) { if (!play) return; play.tr = tr; play.live.forEach(r => { r.o.frequency.cancelScheduledValues(0); r.o.frequency.setTargetAtTime(hz(r.m + tr), ac.currentTime, .02); }); }
@@ -104,7 +104,7 @@ let cur = 0;
 let page = 'home';
 function show(id) {
   page = id; document.querySelectorAll('main').forEach(m => m.hidden = m.id !== id); scrollTo(0, 0);
-  $('#navBack').disabled = id === 'home'; document.querySelectorAll('#nav [data-p]').forEach((b, i) => { const on = id !== 'home' && i === cur; b.classList.toggle('sel', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+  $('#navHome').classList.toggle('sel', id === 'home'); $('#navHome').setAttribute('aria-current', id === 'home' ? 'page' : 'false'); document.querySelectorAll('#nav [data-p]').forEach((b, i) => { const on = id !== 'home' && i === cur; b.classList.toggle('sel', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   if (id !== 'home' && !(history.state && history.state.in)) history.pushState({ in: 1 }, '');
 }
 // 연주 중에 잘못 눌러 반주가 끊기지 않도록, 다른 곳으로 갈 때는 두 번 눌러야 한다
@@ -116,7 +116,8 @@ function leave(name, go) {
   ask = name; toast('연주 중입니다. 한 번 더 누르면 연주를 끝내고 ' + name + ' 화면으로 갑니다');
 }
 function back() { leave('첫', home); }
-$('#navBack').onclick = back;
+$('#navHome').onclick = back;
+document.addEventListener('touchstart', () => {}, { passive: true }); // 아이폰에서도 누르는 동안 단추 모양이 바뀌게
 $('#nav').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; if (play && i === cur) return scrollTo(0, 0); leave(NAMES[i], () => { cur = i; if (has(slots[i].num)) return openPlayer(); home(); $('#no' + i).focus(); }); };
 addEventListener('popstate', () => { if (page === 'home') return; if (play) history.pushState({ in: 1 }, ''); back(); });
 function home() {
@@ -134,7 +135,6 @@ $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.
 $('#cards').addEventListener('focusout', () => document.body.classList.remove('typing'));
 $('#cards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.no')) e.target.blur(); };
 $('#cards').onclick = e => { const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
-$('#list').innerHTML = Object.keys(SONGS).map(n => `<li><b>${n}</b> ${SONGS[n].title}</li>`).join('');
 function openPlayer() { $('#player').className = 'c' + cur; drawPlayer(''); show('player'); }
 function drawPlayer(msg) {
   const s = slots[cur], on = !!play;
