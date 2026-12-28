@@ -134,7 +134,7 @@ function check(i) {
 }
 $('#cards').oninput = e => { const i = +e.target.dataset.i, v = e.target.value = e.target.value.replace(/\D/g, ''); slots[i] = { num: +v, tr: 0, speed: 100, verses: 0 }; save(); check(i); };
 $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.target.select(); document.body.classList.add('typing'); } });
-$('#cards').addEventListener('focusout', () => { document.body.classList.remove('typing'); refit(); });
+$('#cards').addEventListener('focusout', () => { document.body.classList.remove('typing', 'keyboard'); refit(); });
 $('#cards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.no')) e.target.blur(); };
 $('#cards').onclick = e => { const g = e.target.closest('.eg'); if (g) { const i = +g.dataset.i; $('#no' + i).value = DEMO[i]; slots[i] = { num: DEMO[i], tr: 0, speed: 100, verses: 0 }; save(); return check(i); }
   const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
@@ -191,7 +191,10 @@ function fit() {
   slots.forEach((s, i) => check(i)); $('#pName').textContent = name; mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
 }
 let fitT; const refit = () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); };
-addEventListener('resize', refit); document.fonts.ready.then(refit);
+addEventListener('resize', refit);
+// 자판이 화면을 밀어 올리는 폰에서만, 적는 동안 아래 줄을 숨긴다(자판이 없는 PC에서는 그대로 보인다)
+let tall = innerHeight;
+addEventListener('resize', () => { const t = document.body.classList.contains('typing'); if (!t) tall = innerHeight; document.body.classList.toggle('keyboard', t && tall - innerHeight > 150); }); document.fonts.ready.then(refit);
 
 /* 사용 방법 안내 */
 const GKEY = 'sungga-guide-off';
