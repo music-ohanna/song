@@ -120,7 +120,7 @@ function back() { leave('첫', home); }
 $('#navHome').onclick = back;
 document.addEventListener('touchstart', () => {}, { passive: true }); // 아이폰에서도 누르는 동안 단추 모양이 바뀌게
 $('#nav').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; if (play && i === cur) return scrollTo(0, 0); leave(NAMES[i], () => { cur = i; if (has(slots[i].num)) return openPlayer(); home(); $('#no' + i).focus(); }); };
-addEventListener('popstate', () => { if (page === 'home') return; if (play) history.pushState({ in: 1 }, ''); back(); });
+addEventListener('popstate', () => { if (gi >= 0) return endGuide(); if (page === 'home') return; if (play) history.pushState({ in: 1 }, ''); back(); });
 function home() {
   $('#cards').innerHTML = slots.map((s, i) => `<li class="c${i}"><label class="part" for="no${i}">${NAMES[i]}</label><input class="no" id="no${i}" data-i="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="번호 입력" aria-label="${NAMES[i]} 성가 번호" value="${s.num || ''}"><button class="go" data-i="${i}">▶\uFE0E 연주</button><p class="name" aria-live="polite"></p></li>`).join('');
   slots.forEach((s, i) => check(i)); show('home');
@@ -196,7 +196,7 @@ addEventListener('resize', refit); document.fonts.ready.then(refit);
 /* 사용 방법 안내 */
 const GKEY = 'sungga-guide-off';
 const STEPS = [
-  { t: '반주자가 없는 미사를 돕습니다', d: '『가톨릭 성가』 번호로 오르간 반주를 들려줍니다. 가사는 저작권 때문에 싣지 않았으니 성가책을 함께 보아 주세요. 비영리 앱입니다.' },
+  { t: '반주자가 없는 미사를 돕습니다', d: '『가톨릭 성가』 번호를 적으면 오르간 반주가 나옵니다. 가사는 저작권 때문에 싣지 않았으니 성가책을 보아 주세요. 비영리 앱입니다.' },
   { t: '번호 적기', d: '빈칸을 누르고 성가 번호를 적습니다. 지금은 시범으로 102, 99, 101, 484번이 나옵니다.', el: '#no0' },
   { t: '연주 화면 열기', d: '연주를 누르면 그 곡 화면이 열립니다.', el: '#cards .go' },
   { t: '연주 시작', d: '전주가 끝날 때 1, 2, 3, 시작! 글자가 나오면 노래하세요. 연주 중에는 이 자리가 정지 단추로 바뀝니다.', el: '#start', p: 1 },
@@ -222,7 +222,10 @@ function place() {
   const r = el.getBoundingClientRect(); Object.assign(sp.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
   if (r.bottom + 20 + c.offsetHeight < innerHeight || r.top < c.offsetHeight + 20) c.style.bottom = '12px'; else c.style.top = '12px';
 }
-function endGuide() { gi = -1; if (mySlots) { slots = mySlots; mySlots = null; } document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} home(); refit(); }
+function endGuide() { gi = -1; if (mySlots) { slots = mySlots; mySlots = null; } document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); home(); refit(); }
+// 체크 상태는 안내가 뜨는 순간과 누르는 순간 바로 저장한다(창을 그냥 닫거나 새로 고침해도 남게)
+function keepOff() { try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} }
+$('#gOff').onchange = keepOff;
 $('#gSkip').onclick = endGuide;
 $('#gPrev').onclick = () => guide(gi - 1);
 $('#gNext').onclick = () => gi === STEPS.length - 1 ? endGuide() : guide(gi + 1);
@@ -230,5 +233,5 @@ $('#toGuide').onclick = () => guide(0);
 addEventListener('resize', place);
 addEventListener('keydown', e => { if (e.key === 'Escape' && gi >= 0) endGuide(); });
 
-drawPlayer(); home(); fit(); { let off = null; try { off = localStorage.getItem(GKEY); } catch (e) {} if (!off) guide(0); }
+drawPlayer(); home(); fit(); { let off = null; try { off = localStorage.getItem(GKEY); } catch (e) {} if (!off) { guide(0); keepOff(); } }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
