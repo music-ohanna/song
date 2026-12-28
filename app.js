@@ -226,7 +226,7 @@ function endGuide() { gi = -1; if (mySlots) { slots = mySlots; mySlots = null; }
 // 체크 상태는 안내가 뜨는 순간과 누르는 순간 바로 저장한다(창을 그냥 닫거나 새로 고침해도 남게)
 function keepOff() { try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} }
 $('#gOff').onchange = keepOff;
-$('#gSkip').onclick = endGuide;
+$('#gSkip').onclick = $('#gX').onclick = endGuide;
 $('#gPrev').onclick = () => guide(gi - 1);
 $('#gNext').onclick = () => gi === STEPS.length - 1 ? endGuide() : guide(gi + 1);
 $('#toGuide').onclick = () => guide(0);

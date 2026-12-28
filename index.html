@@ -6,14 +6,14 @@
 <title>미사 성가 반주</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="성가 반주">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261228102516">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261228102901">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg?v=20261228102516" type="image/svg+xml">
-<link rel="icon" href="favicon-48.png?v=20261228102516" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=20261228102901" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png?v=20261228102901" type="image/png" sizes="48x48">
 <meta name="description" content="『가톨릭 성가』 번호를 적으면 오르간 반주가 나오는 큰 글씨 앱">
 <meta property="og:title" content="미사 성가 반주">
 <meta property="og:description" content="반주자가 없는 미사를 돕기 위해 만들었습니다">
-<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228102516">
+<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228102901">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://music-ohanna.github.io/song/">
@@ -72,6 +72,7 @@ p{margin:0 0 calc(12px*var(--k))}.light{font-weight:400;font-size:calc(22px*var(
 #guide{position:fixed;inset:0;z-index:9}
 #spot{position:fixed;border:calc(5px*var(--k)) solid #d9b45a;border-radius:calc(18px*var(--k));box-shadow:0 0 0 9999px rgba(0,0,0,.55)}#spot.none{left:calc(-20px*var(--k));top:calc(-20px*var(--k));width:0!important;height:0!important;border:0}
 #gCard{position:fixed;left:calc(12px*var(--k));right:calc(12px*var(--k));max-width:560px;margin:0 auto;background:#fff;border-radius:calc(18px*var(--k));padding:calc(16px*var(--k));max-height:calc(100% - calc(24px*var(--k)));overflow:auto;margin-bottom:env(safe-area-inset-bottom)}
+#gX{position:absolute;top:calc(6px*var(--k));right:calc(6px*var(--k));width:44px;height:44px;min-height:0;padding:11px;border:0;border-radius:50%;color:#5d6684}#gX svg{display:block;width:100%;height:100%}#gCard h2{padding-right:44px}
 #gNo{font-size:calc(14px*var(--k));font-weight:400;color:#5d6684}#gCard h2{margin:2px 0 calc(6px*var(--k));font-size:calc(22px*var(--k));color:var(--c)}#gCard p{margin:0 0 calc(8px*var(--k));font-size:calc(18px*var(--k));line-height:1.5;font-weight:400;color:#3b4566}#gCard label{display:flex;align-items:center;gap:calc(8px*var(--k));font-size:calc(15px*var(--k));font-weight:400;color:#5d6684;min-height:calc(44px*var(--k))}#gCard input{width:calc(20px*var(--k));height:calc(20px*var(--k));margin:0;accent-color:var(--c)}
 .gb{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:calc(8px*var(--k));margin-top:calc(6px*var(--k))}.gb button{padding:0 4px;min-height:calc(50px*var(--k));font-size:calc(19px*var(--k))}
 @media(max-width:350px){.row{grid-template-columns:calc(84px*var(--k)) 1fr calc(84px*var(--k))}.row button{font-size:calc(21px*var(--k))}.main{font-size:calc(30px*var(--k))}.row b{font-size:calc(24px*var(--k))}}
@@ -128,12 +129,13 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gT" hidden>
   <div id="spot"></div>
   <div id="gCard">
+    <button id="gX" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <div id="gNo"></div><h2 id="gT"></h2><p id="gD"></p>
     <label><input type="checkbox" id="gOff" checked>다시 띄우지 않기</label>
     <div class="gb"><button id="gSkip">건너뛰기</button><button id="gPrev">이전</button><button id="gNext">다음</button></div>
   </div>
 </div>
-<script src="songs.js?v=20261228102516"></script>
-<script src="app.js?v=20261228102516"></script>
+<script src="songs.js?v=20261228102901"></script>
+<script src="app.js?v=20261228102901"></script>
 </body>
 </html>
