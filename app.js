@@ -178,12 +178,13 @@ function fit() {
   if (document.body.classList.contains('typing') || gi >= 0) return; // 자판이 올라왔거나 안내 중이면 그대로
   const root = document.documentElement, y = scrollY, mains = [...document.querySelectorAll('main')], was = mains.map(m => m.hidden);
   const over = () => [...document.querySelectorAll('#nav button, .go, .no, .row button, .part, #toGuide')].some(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1);
+  const name = $('#pName').textContent; $('#pName').textContent = slots.map(s => titleOf(s.num)).sort((a, b) => b.length - a.length)[0]; // 가장 긴 제목이 기준
   let k = 1;
   for (; k > .5; k -= .02) {
     root.style.setProperty('--k', k.toFixed(2)); root.style.setProperty('--dock', $('#dock').offsetHeight + 'px');
     if (mains.every(m => { mains.forEach(x => x.hidden = x !== m); return m.offsetHeight <= innerHeight && root.scrollWidth <= root.clientWidth && !over(); })) break;
   }
-  mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
+  $('#pName').textContent = name; mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
 }
 let fitT; const refit = () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); };
 addEventListener('resize', refit); document.fonts.ready.then(refit);
