@@ -1,6 +1,6 @@
 {
- "name": "미사 성가 반주",
- "short_name": "성가 반주",
+ "name": "미사 반주 도우미",
+ "short_name":"반주 도우미",
  "lang": "ko",
  "start_url": "./index.html",
  "scope": "./",
