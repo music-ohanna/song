@@ -1,8 +1,9 @@
 const { SONGS, build } = Sungga;
 const $ = s => document.querySelector(s);
 const NAMES = ['입당', '봉헌', '성체', '파견'];
-const KEY = 'sungga-v1';
-let slots = NAMES.map((_, i) => ({ num: [102, 99, 101, 484][i], tr: 0, speed: 100, verses: 0 }));
+const KEY = 'sungga-v2';
+const DEMO = [102, 99, 101, 484]; // 빈칸 아래에 보여 줄 예시 번호
+let slots = NAMES.map((_, i) => ({ num: 0, tr: 0, speed: 100, verses: 0 }));
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.length === 4) slots = s; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(slots)); } catch (e) {} };
 
@@ -121,20 +122,22 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // 아이�
 $('#nav').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; if (play && i === cur) return scrollTo(0, 0); leave(NAMES[i], () => { cur = i; if (has(slots[i].num)) return openPlayer(); home(); $('#no' + i).focus(); }); };
 addEventListener('popstate', () => { if (page === 'home') return; if (play) history.pushState({ in: 1 }, ''); back(); });
 function home() {
-  $('#cards').innerHTML = slots.map((s, i) => `<li class="c${i}"><label class="part" for="no${i}">${NAMES[i]}</label><input class="no" id="no${i}" data-i="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="번호" aria-label="${NAMES[i]} 성가 번호" value="${s.num || ''}"><button class="go" data-i="${i}">▶\uFE0E 연주</button><p class="name" aria-live="polite"></p></li>`).join('');
+  $('#cards').innerHTML = slots.map((s, i) => `<li class="c${i}"><label class="part" for="no${i}">${NAMES[i]}</label><input class="no" id="no${i}" data-i="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="번호 입력" aria-label="${NAMES[i]} 성가 번호" value="${s.num || ''}"><button class="go" data-i="${i}">▶\uFE0E 연주</button><p class="name" aria-live="polite"></p></li>`).join('');
   slots.forEach((s, i) => check(i)); show('home');
 }
 // 번호를 치는 대로 제목을 보여 주고, 반주가 없으면 알려 준다
 function check(i) {
   const li = $('#cards').children[i], n = slots[i].num;
-  li.querySelector('.name').textContent = has(n) ? titleOf(n) : n ? '아직 반주가 없습니다' : '번호를 적어 주세요';
+  const p = li.querySelector('.name'); p.textContent = has(n) ? titleOf(n) : n ? '아직 반주가 없습니다' : '';
+  if (!n) p.innerHTML = `<button class="eg" data-i="${i}">예: ${DEMO[i]}번 넣어 보기</button>`;
   li.classList.toggle('none', !has(n)); li.querySelector('.go').disabled = !has(n);
 }
 $('#cards').oninput = e => { const i = +e.target.dataset.i, v = e.target.value = e.target.value.replace(/\D/g, ''); slots[i] = { num: +v, tr: 0, speed: 100, verses: 0 }; save(); check(i); };
 $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.target.select(); document.body.classList.add('typing'); } });
 $('#cards').addEventListener('focusout', () => { document.body.classList.remove('typing'); refit(); });
 $('#cards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.no')) e.target.blur(); };
-$('#cards').onclick = e => { const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
+$('#cards').onclick = e => { const g = e.target.closest('.eg'); if (g) { const i = +g.dataset.i; $('#no' + i).value = DEMO[i]; slots[i] = { num: DEMO[i], tr: 0, speed: 100, verses: 0 }; save(); return check(i); }
+  const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
 function openPlayer() { $('#player').className = 'c' + cur; drawPlayer(''); show('player'); }
 function drawPlayer(msg) {
   const s = slots[cur], on = !!play;
@@ -178,13 +181,14 @@ function fit() {
   if (document.body.classList.contains('typing') || gi >= 0) return; // 자판이 올라왔거나 안내 중이면 그대로
   const root = document.documentElement, y = scrollY, mains = [...document.querySelectorAll('main')], was = mains.map(m => m.hidden);
   const over = () => [...document.querySelectorAll('#nav button, .go, .no, .row button, .part, #toGuide')].some(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1);
-  const name = $('#pName').textContent; $('#pName').textContent = slots.map(s => titleOf(s.num)).sort((a, b) => b.length - a.length)[0]; // 가장 긴 제목이 기준
+  const name = $('#pName').textContent; $('#pName').textContent = Object.values(SONGS).map(s => s.title).sort((a, b) => b.length - a.length)[0]; // 가장 긴 제목이 기준
+  document.querySelectorAll('.name').forEach((p, i) => p.textContent = i ? '가' : $('#pName').textContent);
   let k = 1;
   for (; k > .5; k -= .02) {
     root.style.setProperty('--k', k.toFixed(2)); root.style.setProperty('--dock', $('#dock').offsetHeight + 'px');
     if (mains.every(m => { mains.forEach(x => x.hidden = x !== m); return m.offsetHeight <= innerHeight && root.scrollWidth <= root.clientWidth && !over(); })) break;
   }
-  $('#pName').textContent = name; mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
+  slots.forEach((s, i) => check(i)); $('#pName').textContent = name; mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
 }
 let fitT; const refit = () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); };
 addEventListener('resize', refit); document.fonts.ready.then(refit);
@@ -193,7 +197,7 @@ addEventListener('resize', refit); document.fonts.ready.then(refit);
 const GKEY = 'sungga-guide-off';
 const STEPS = [
   { t: '반주자가 없는 미사를 돕습니다', d: '『가톨릭 성가』 번호로 오르간 반주를 들려줍니다. 가사는 저작권 때문에 싣지 않았으니 성가책을 함께 보아 주세요. 비영리 앱입니다.' },
-  { t: '번호 적기', d: '빈칸을 누르고 성가 번호를 적습니다.', el: '#no0' },
+  { t: '번호 적기', d: '빈칸을 누르고 성가 번호를 적습니다. 지금은 시범으로 102, 99, 101, 484번이 나옵니다.', el: '#no0' },
   { t: '연주 화면 열기', d: '연주를 누르면 그 곡 화면이 열립니다.', el: '#cards .go' },
   { t: '연주 시작', d: '전주가 끝날 때 1, 2, 3, 시작! 글자가 나오면 노래하세요. 연주 중에는 이 자리가 정지 단추로 바뀝니다.', el: '#start', p: 1 },
   { t: '원하는 곳부터', d: '동그라미를 끌어 놓으면 그 자리부터 연주합니다.', el: '#seekBox', p: 1 },
@@ -201,8 +205,10 @@ const STEPS = [
   { t: '다른 곡으로', d: '아래 단추로 언제든 곡을 옮깁니다.', el: '#nav' }
 ];
 let gi = -1;
+let mySlots = null; // 안내 중에는 예시 번호를 넣은 화면을 보여 주고, 끝나면 되돌린다
 function guide(i) {
-  gi = i; const s = STEPS[i]; if (s.p) { cur = Math.max(0, slots.findIndex(x => has(x.num))); openPlayer(); } else home();
+  if (!mySlots) mySlots = slots; slots = i < 2 ? mySlots : DEMO.map(num => ({ num, tr: 0, speed: 100, verses: 0 }));
+  gi = i; const s = STEPS[i]; if (s.p) { cur = 0; openPlayer(); } else home();
   document.querySelectorAll('main,#nav').forEach(m => m.inert = true);
   document.body.style.paddingBottom = '70vh'; $('#guide').hidden = false; $('#gNo').textContent = (i + 1) + ' / ' + STEPS.length; $('#gT').textContent = s.t; $('#gD').textContent = s.d;
   $('#gPrev').disabled = i === 0; $('#gNext').textContent = i === STEPS.length - 1 ? '끝' : '다음'; place(); $('#gNext').focus({ preventScroll: true });
@@ -216,7 +222,7 @@ function place() {
   const r = el.getBoundingClientRect(); Object.assign(sp.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
   if (r.bottom + 20 + c.offsetHeight < innerHeight || r.top < c.offsetHeight + 20) c.style.bottom = '12px'; else c.style.top = '12px';
 }
-function endGuide() { gi = -1; document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} home(); refit(); }
+function endGuide() { gi = -1; if (mySlots) { slots = mySlots; mySlots = null; } document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} home(); refit(); }
 $('#gSkip').onclick = endGuide;
 $('#gPrev').onclick = () => guide(gi - 1);
 $('#gNext').onclick = () => gi === STEPS.length - 1 ? endGuide() : guide(gi + 1);

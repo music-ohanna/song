@@ -6,14 +6,14 @@
 <title>미사 성가 반주</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="성가 반주">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261228101924">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261228102316">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg?v=20261228101924" type="image/svg+xml">
-<link rel="icon" href="favicon-48.png?v=20261228101924" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=20261228102316" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png?v=20261228102316" type="image/png" sizes="48x48">
 <meta name="description" content="『가톨릭 성가』 번호를 적으면 오르간 반주가 나오는 큰 글씨 앱">
 <meta property="og:title" content="미사 성가 반주">
 <meta property="og:description" content="반주자가 없는 미사를 돕기 위해 만들었습니다">
-<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228101924">
+<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228102316">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://music-ohanna.github.io/song/">
@@ -80,12 +80,13 @@ p{margin:0 0 calc(12px*var(--k))}.light{font-weight:400;font-size:calc(22px*var(
 header{display:flex;align-items:center;justify-content:space-between;gap:calc(10px*var(--k));margin-bottom:calc(14px*var(--k))}header h1{margin:0}#toGuide{flex:none;min-height:calc(56px*var(--k));padding:0 calc(14px*var(--k));font-size:calc(21px*var(--k))}
 .sub{margin:2px 0 0;font-weight:400;font-size:calc(20px*var(--k));color:#5d6684}
 /* 한 곡에 속한 것(이름·번호·연주·제목)은 한 상자에 붙이고, 곡 사이는 띄운다(근접성) */
-#cards li{display:grid;grid-template-columns:calc(78px*var(--k)) 1fr calc(124px*var(--k));column-gap:calc(10px*var(--k));row-gap:4px;align-items:center;border:2px solid var(--line);border-radius:calc(18px*var(--k));padding:calc(10px*var(--k));margin-bottom:calc(12px*var(--k));overflow:hidden}
+#cards li{display:grid;grid-template-columns:calc(78px*var(--k)) 1fr calc(112px*var(--k));column-gap:calc(10px*var(--k));row-gap:4px;align-items:center;border:2px solid var(--line);border-radius:calc(18px*var(--k));padding:calc(10px*var(--k));margin-bottom:calc(12px*var(--k));overflow:hidden}
 #cards .part{grid-row:1/3;align-self:stretch;margin:calc(-10px*var(--k)) 0 calc(-10px*var(--k)) calc(-10px*var(--k));display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-size:calc(28px*var(--k))}
 .no{width:100%;min-width:0;height:calc(68px*var(--k));font:inherit;font-size:calc(44px*var(--k));text-align:center;color:var(--ink);background:#fff;border:3px solid var(--c);border-radius:calc(12px*var(--k));padding:0}
-.no::placeholder{color:#8088a0;font-size:calc(26px*var(--k))}.no:focus{outline:calc(5px*var(--k)) solid #d9b45a;outline-offset:1px}
+.no::placeholder{color:#8a93ab;font-size:calc(22px*var(--k));font-weight:400;opacity:1}.no:placeholder-shown{border-style:dashed;background:#fafbfe}.no:focus::placeholder{color:transparent}.no:focus{outline:calc(5px*var(--k)) solid #d9b45a;outline-offset:1px}
 #cards .go{height:calc(68px*var(--k));padding:0;color:var(--c);border-color:var(--c)}
-#cards .name{grid-column:2/4;margin:0;font-size:calc(23px*var(--k))}#cards .none .name{color:#5d6684;font-weight:400}
+#cards .name{grid-column:2/4;margin:0;font-size:calc(23px*var(--k))}#cards .eg{border:0;background:none;min-height:0;padding:0;font-size:calc(20px*var(--k));line-height:calc(31px*var(--k));font-weight:400;color:#5d6684;text-decoration:underline;text-underline-offset:4px;border-radius:calc(6px*var(--k))}
+#cards .none .name{color:#5d6684;font-weight:400}
 .typing #dock{display:none}
 footer{text-align:center;font-size:calc(13px*var(--k));line-height:calc(26px*var(--k));font-weight:400;color:#5d6684}footer a{color:inherit;display:inline-block;padding:0 calc(6px*var(--k))}
 /* 손대면 반응: 마우스를 올리면 색이 차며 살짝 떠오르고, 누르면 쏙 들어간다 */
@@ -132,7 +133,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
     <div class="gb"><button id="gSkip">건너뛰기</button><button id="gPrev">이전</button><button id="gNext">다음</button></div>
   </div>
 </div>
-<script src="songs.js?v=20261228101924"></script>
-<script src="app.js?v=20261228101924"></script>
+<script src="songs.js?v=20261228102316"></script>
+<script src="app.js?v=20261228102316"></script>
 </body>
 </html>

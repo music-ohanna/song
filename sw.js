@@ -1,5 +1,5 @@
 // 인터넷이 되면 새 파일을 받고, 안 되면 저장해 둔 파일을 쓴다
-const C = 'sungga-20261228101924', FILES = ['index.html', 'songs.js?v=20261228101924', 'app.js?v=20261228101924', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const C = 'sungga-20261228102316', FILES = ['index.html', 'songs.js?v=20261228102316', 'app.js?v=20261228102316', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 const FONTS = ['https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Bold.woff2', 'https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Medium.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => { FONTS.forEach(f => c.add(f).catch(() => {})); return c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('sungga-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
