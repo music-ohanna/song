@@ -238,4 +238,17 @@ addEventListener('resize', place);
 addEventListener('keydown', e => { if (e.key === 'Escape' && gi >= 0) endGuide(); });
 
 drawPlayer(); home(); fit(); { let off = null; try { off = localStorage.getItem(GKEY); } catch (e) {} if (!off) { guide(0); keepOff(); } }
+/* 카카오톡 같은 앱 안 브라우저는 예전 화면을 오래 저장해 둔다. 열 때마다 서버의 버전을 물어보고, 다르면 새 주소로 다시 연다 */
+const VER = (document.querySelector('script[src^="app.js"]').src.match(/v=(\d+)/) || [])[1];
+async function newest() {
+  if (!VER || play || document.body.classList.contains('typing')) return;
+  try {
+    const now = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(), url = new URL(location.href);
+    if (!/^\d+$/.test(now) || play || document.body.classList.contains('typing')) return;
+    if (now > VER && url.searchParams.get('v') !== now) { url.searchParams.set('v', now); location.replace(url); }
+    else if (now === VER && url.searchParams.has('v')) { url.searchParams.delete('v'); history.replaceState(history.state, '', url); }
+  } catch (e) {} // 인터넷이 없으면 저장된 화면을 그대로 쓴다
+}
+newest();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) newest(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
