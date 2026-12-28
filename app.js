@@ -131,6 +131,7 @@ function check(i) {
   const p = li.querySelector('.name'); p.textContent = has(n) ? titleOf(n) : n ? '아직 반주가 없습니다' : '';
   if (!n) p.innerHTML = `<button class="eg" data-i="${i}">예: ${DEMO[i]}번 넣어 보기</button>`;
   li.classList.toggle('none', !has(n)); li.querySelector('.go').disabled = !has(n);
+  const next = slots.findIndex(s => !s.num); document.querySelectorAll('.no').forEach((x, j) => x.classList.toggle('next', j === next));
 }
 $('#cards').oninput = e => { const i = +e.target.dataset.i, v = e.target.value = e.target.value.replace(/\D/g, ''); slots[i] = { num: +v, tr: 0, speed: 100, verses: 0 }; save(); check(i); };
 $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.target.select(); document.body.classList.add('typing'); } });

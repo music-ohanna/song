@@ -7,14 +7,14 @@
 <meta name="format-detection" content="telephone=no, email=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="반주 도우미">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261228103715">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261228104254">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg?v=20261228103715" type="image/svg+xml">
-<link rel="icon" href="favicon-48.png?v=20261228103715" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=20261228104254" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png?v=20261228104254" type="image/png" sizes="48x48">
 <meta name="description" content="『가톨릭 성가』 번호를 적으면 오르간 반주가 나오는 큰 글씨 앱">
 <meta property="og:title" content="미사 반주 도우미">
 <meta property="og:description" content="반주자가 없는 미사를 돕기 위해 만들었습니다">
-<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228103715">
+<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228104254">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://music-ohanna.github.io/song/">
@@ -89,8 +89,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:calc(10
 #cards .go{height:calc(68px*var(--k));padding:0;color:var(--c);border-color:var(--c)}
 #cards .name{grid-column:2/4;margin:0;font-size:calc(23px*var(--k))}#cards .eg{border:0;background:none;min-height:0;padding:0;font-size:calc(17px*var(--k));line-height:calc(31px*var(--k));font-weight:400;color:#5d6684;text-decoration:underline;text-underline-offset:4px;border-radius:calc(6px*var(--k))}
 #cards .none .name{color:#5d6684;font-weight:400}
+/* 다음에 적을 빈칸 하나에서만 커서가 깜박이고 테두리가 은은하게 빛난다 */
+.no.next:not(:focus){background:linear-gradient(var(--c),var(--c)) calc(50% - 1.2em) 50%/3px .72em no-repeat #fafbfe;animation:caret 1.1s steps(1) infinite,glow 2.2s ease-in-out infinite}
+@keyframes caret{50%{background-size:0 0}}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(217,180,90,.55)}}
+@media(prefers-reduced-motion:reduce){.no.next:not(:focus){animation:none;box-shadow:0 0 0 4px rgba(217,180,90,.55)}}
 .keyboard #dock{display:none}
-footer{text-align:center;font-size:calc(13px*var(--k));line-height:calc(26px*var(--k));font-weight:400;color:#5d6684}footer span{-webkit-user-select:all;user-select:all}
+footer{text-align:center;font-size:calc(13px*var(--k));line-height:calc(26px*var(--k));font-weight:400;color:#5d6684}footer a{color:inherit;display:inline-block;padding:0 6px}
 /* 손대면 반응: 마우스를 올리면 색이 차며 살짝 떠오르고, 누르면 쏙 들어간다 */
 button{transition:background-color .15s,color .15s,transform .12s,box-shadow .15s}
 @media(hover:hover){button:not(:disabled):hover{background:var(--c)!important;color:#fff!important;transform:translateY(-3px);box-shadow:0 calc(6px*var(--k)) calc(14px*var(--k)) rgba(15,42,107,.28)}}
@@ -124,7 +129,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
 <nav id="nav" aria-label="화면 이동">
   <button id="navHome">첫 화면</button><button class="c0" data-p="0">입당</button><button class="c1" data-p="1">봉헌</button><button class="c2" data-p="2">성체</button><button class="c3" data-p="3">파견</button>
 </nav>
-<footer>문의: <span>leeohjj@gmail.com</span></footer>
+<footer>문의: <a href="mailto:leeohjj@gmail.com">leeohjj@gmail.com</a></footer>
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gT" hidden>
@@ -136,7 +141,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
     <div class="gb"><button id="gSkip">건너뛰기</button><button id="gPrev">이전</button><button id="gNext">다음</button></div>
   </div>
 </div>
-<script src="songs.js?v=20261228103715"></script>
-<script src="app.js?v=20261228103715"></script>
+<script src="songs.js?v=20261228104254"></script>
+<script src="app.js?v=20261228104254"></script>
 </body>
 </html>
