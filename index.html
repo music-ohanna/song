@@ -7,14 +7,14 @@
 <meta name="format-detection" content="telephone=no, email=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="반주 도우미">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261228105120">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261228105633">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg?v=20261228105120" type="image/svg+xml">
-<link rel="icon" href="favicon-48.png?v=20261228105120" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=20261228105633" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png?v=20261228105633" type="image/png" sizes="48x48">
 <meta name="description" content="『가톨릭 성가』 번호를 적으면 오르간 반주가 나오는 큰 글씨 앱">
 <meta property="og:title" content="미사 반주 도우미">
 <meta property="og:description" content="반주자가 없는 미사를 돕기 위해 만들었습니다">
-<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228105120">
+<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228105633">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://music-ohanna.github.io/song/">
@@ -96,8 +96,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:calc(10
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(217,180,90,.55)}}
 @media(prefers-reduced-motion:reduce){.no.next:not(:focus){animation:none;box-shadow:0 0 0 4px rgba(217,180,90,.55)}}
 .keyboard #dock{display:none}
-footer{text-align:center;font-size:calc(13px*var(--k));line-height:calc(26px*var(--k));font-weight:400;color:#5d6684}footer a{color:inherit;display:inline-block;padding:0 10px;border-radius:13px;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s,transform .12s}
-@media(hover:hover){footer a:hover{background:var(--c);color:#fff;transform:translateY(-2px)}}footer a:active{background:var(--c);color:#fff;transform:scale(.94)}
+footer{text-align:center;font-size:calc(13px*var(--k));line-height:calc(26px*var(--k));font-weight:400;color:#5d6684}footer a{color:inherit;display:inline-block;padding:0 10px;text-decoration:none;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){footer a:hover{color:var(--c);text-decoration:underline}}footer a:active,footer a:focus-visible{color:var(--c);text-decoration:underline}
 /* 손대면 반응: 마우스를 올리면 색이 차며 살짝 떠오르고, 누르면 쏙 들어간다 */
 button{transition:background-color .15s,color .15s,transform .12s,box-shadow .15s}
 @media(hover:hover){button:not(:disabled):hover{background:var(--c)!important;color:#fff!important;transform:translateY(-3px);box-shadow:0 calc(6px*var(--k)) calc(14px*var(--k)) rgba(15,42,107,.28)}}
@@ -143,7 +143,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
     <div class="gb"><button id="gSkip">건너뛰기</button><button id="gPrev">이전</button><button id="gNext">다음</button></div>
   </div>
 </div>
-<script src="songs.js?v=20261228105120"></script>
-<script src="app.js?v=20261228105120"></script>
+<script src="songs.js?v=20261228105633"></script>
+<script src="app.js?v=20261228105633"></script>
 </body>
 </html>
