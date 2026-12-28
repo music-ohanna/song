@@ -132,7 +132,7 @@ function check(i) {
 }
 $('#cards').oninput = e => { const i = +e.target.dataset.i, v = e.target.value = e.target.value.replace(/\D/g, ''); slots[i] = { num: +v, tr: 0, speed: 100, verses: 0 }; save(); check(i); };
 $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.target.select(); document.body.classList.add('typing'); } });
-$('#cards').addEventListener('focusout', () => document.body.classList.remove('typing'));
+$('#cards').addEventListener('focusout', () => { document.body.classList.remove('typing'); refit(); });
 $('#cards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.no')) e.target.blur(); };
 $('#cards').onclick = e => { const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
 function openPlayer() { $('#player').className = 'c' + cur; drawPlayer(''); show('player'); }
@@ -173,6 +173,21 @@ $('#sets').onclick = e => {
   save(); drawPlayer();
 };
 
+/* 폰 크기와 폰의 글자 크기 설정에 맞춰, 첫 화면과 연주 화면이 한 화면에 들어올 때까지 전체 크기(--k)를 줄인다 */
+function fit() {
+  if (document.body.classList.contains('typing') || gi >= 0) return; // 자판이 올라왔거나 안내 중이면 그대로
+  const root = document.documentElement, y = scrollY, mains = [...document.querySelectorAll('main')], was = mains.map(m => m.hidden);
+  const over = () => [...document.querySelectorAll('#nav button, .go, .no, .row button, .part, #toGuide')].some(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1);
+  let k = 1;
+  for (; k > .5; k -= .02) {
+    root.style.setProperty('--k', k.toFixed(2)); root.style.setProperty('--dock', $('#dock').offsetHeight + 'px');
+    if (mains.every(m => { mains.forEach(x => x.hidden = x !== m); return m.offsetHeight <= innerHeight && root.scrollWidth <= root.clientWidth && !over(); })) break;
+  }
+  mains.forEach((m, i) => m.hidden = was[i]); scrollTo(0, y);
+}
+let fitT; const refit = () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); };
+addEventListener('resize', refit); document.fonts.ready.then(refit);
+
 /* 사용 방법 안내 */
 const GKEY = 'sungga-guide-off';
 const STEPS = [
@@ -200,7 +215,7 @@ function place() {
   const r = el.getBoundingClientRect(); Object.assign(sp.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
   if (r.bottom + 20 + c.offsetHeight < innerHeight || r.top < c.offsetHeight + 20) c.style.bottom = '12px'; else c.style.top = '12px';
 }
-function endGuide() { gi = -1; document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} home(); }
+function endGuide() { gi = -1; document.body.style.paddingBottom = ''; $('#guide').hidden = true; document.querySelectorAll('main,#nav').forEach(m => m.inert = false); try { $('#gOff').checked ? localStorage.setItem(GKEY, '1') : localStorage.removeItem(GKEY); } catch (e) {} home(); refit(); }
 $('#gSkip').onclick = endGuide;
 $('#gPrev').onclick = () => guide(gi - 1);
 $('#gNext').onclick = () => gi === STEPS.length - 1 ? endGuide() : guide(gi + 1);
@@ -208,5 +223,5 @@ $('#toGuide').onclick = () => guide(0);
 addEventListener('resize', place);
 addEventListener('keydown', e => { if (e.key === 'Escape' && gi >= 0) endGuide(); });
 
-home(); { let off = null; try { off = localStorage.getItem(GKEY); } catch (e) {} if (!off) guide(0); }
+drawPlayer(); home(); fit(); { let off = null; try { off = localStorage.getItem(GKEY); } catch (e) {} if (!off) guide(0); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
