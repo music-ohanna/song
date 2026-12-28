@@ -3,9 +3,10 @@ const $ = s => document.querySelector(s);
 const NAMES = ['입당', '봉헌', '성체', '파견'];
 const KEY = 'sungga-v2';
 const DEMO = [102, 99, 101, 484]; // 빈칸 아래에 보여 줄 예시 번호
+let last = null; // 지난번에 적은 번호. 열 때는 늘 빈칸으로 시작하고, 원하면 다시 넣는다
 let slots = NAMES.map((_, i) => ({ num: 0, tr: 0, speed: 100, verses: 0 }));
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.length === 4) slots = s; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(slots)); } catch (e) {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.length === 4 && s.some(x => x.num)) last = s; } catch (e) {}
+const save = () => { if (slots.some(s => s.num)) try { localStorage.setItem(KEY, JSON.stringify(slots)); } catch (e) {} };
 
 const titleOf = n => SONGS[n] ? SONGS[n].title : '';
 const has = n => !!SONGS[n];
@@ -131,12 +132,14 @@ function check(i) {
   const p = li.querySelector('.name'); p.textContent = has(n) ? titleOf(n) : n ? '아직 반주가 없습니다' : '';
   if (!n) p.innerHTML = `<button class="eg" data-i="${i}">예: ${DEMO[i]}번 넣어 보기</button>`;
   li.classList.toggle('none', !has(n)); li.querySelector('.go').disabled = !has(n);
+  $('#last').hidden = !last || slots.some(s => s.num);
   const next = slots.findIndex(s => !s.num); document.querySelectorAll('.no').forEach((x, j) => x.classList.toggle('next', j === next));
 }
 $('#cards').oninput = e => { const i = +e.target.dataset.i, v = e.target.value = e.target.value.replace(/\D/g, ''); slots[i] = { num: +v, tr: 0, speed: 100, verses: 0 }; save(); check(i); };
 $('#cards').addEventListener('focusin', e => { if (e.target.matches('.no')) { e.target.select(); document.body.classList.add('typing'); } });
 $('#cards').addEventListener('focusout', () => { document.body.classList.remove('typing', 'keyboard'); refit(); });
 $('#cards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.no')) e.target.blur(); };
+$('#last').onclick = () => { slots = last.map(s => ({ ...s })); save(); home(); refit(); };
 $('#cards').onclick = e => { const g = e.target.closest('.eg'); if (g) { const i = +g.dataset.i; $('#no' + i).value = DEMO[i]; slots[i] = { num: DEMO[i], tr: 0, speed: 100, verses: 0 }; save(); return check(i); }
   const b = e.target.closest('.go'); if (b) { cur = +b.dataset.i; openPlayer(); } };
 function openPlayer() { $('#player').className = 'c' + cur; drawPlayer(''); show('player'); }
@@ -183,7 +186,7 @@ function fit() {
   const root = document.documentElement, y = scrollY, mains = [...document.querySelectorAll('main')], was = mains.map(m => m.hidden);
   const over = () => [...document.querySelectorAll('#nav button, .go, .no, .row button, .part, #toGuide')].some(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1);
   const name = $('#pName').textContent; $('#pName').textContent = Object.values(SONGS).map(s => s.title).sort((a, b) => b.length - a.length)[0]; // 가장 긴 제목이 기준
-  document.querySelectorAll('.name').forEach((p, i) => p.textContent = i ? '가' : $('#pName').textContent);
+  document.querySelectorAll('.name').forEach((p, i) => { if (!i) p.textContent = $('#pName').textContent; });
   let k = 1;
   for (; k > .5; k -= .02) {
     root.style.setProperty('--k', k.toFixed(2)); root.style.setProperty('--dock', $('#dock').offsetHeight + 'px');
@@ -250,5 +253,6 @@ async function newest() {
   } catch (e) {} // 인터넷이 없으면 저장된 화면을 그대로 쓴다
 }
 newest();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) newest(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !slots.some(s => s.num)) newest(); }); // 번호를 적어 둔 뒤에는 다시 열지 않는다
+addEventListener('beforeinstallprompt', e => e.preventDefault()); // 크롬의 설치 권유 창을 띄우지 않는다
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

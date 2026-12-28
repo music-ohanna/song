@@ -7,14 +7,14 @@
 <meta name="format-detection" content="telephone=no, email=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="반주 도우미">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261228104546">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261228105120">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg?v=20261228104546" type="image/svg+xml">
-<link rel="icon" href="favicon-48.png?v=20261228104546" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=20261228105120" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png?v=20261228105120" type="image/png" sizes="48x48">
 <meta name="description" content="『가톨릭 성가』 번호를 적으면 오르간 반주가 나오는 큰 글씨 앱">
 <meta property="og:title" content="미사 반주 도우미">
 <meta property="og:description" content="반주자가 없는 미사를 돕기 위해 만들었습니다">
-<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228104546">
+<meta property="og:image" content="https://music-ohanna.github.io/song/thumbnail.png?v=20261228105120">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://music-ohanna.github.io/song/">
@@ -36,6 +36,7 @@ button{font:inherit;color:var(--c);-webkit-tap-highlight-color:transparent;-webk
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:calc(5px*var(--k)) solid var(--brass);outline-offset:2px}
 ul{list-style:none;margin:0;padding:0}
+#last[hidden]{display:none}
 .wide{display:block;width:100%;padding:calc(14px*var(--k));margin-top:calc(14px*var(--k));text-align:center}
 .main{border-width:calc(5px*var(--k));font-size:calc(36px*var(--k));min-height:calc(104px*var(--k))}
 .main.stop{background:var(--c);color:#fff}
@@ -87,7 +88,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:calc(10
 .no{width:100%;min-width:0;height:calc(68px*var(--k));font:inherit;font-size:calc(44px*var(--k));text-align:center;color:var(--ink);background:#fff;border:3px solid var(--c);border-radius:calc(12px*var(--k));padding:0}
 .no::placeholder{color:#8a93ab;font-size:calc(22px*var(--k));font-weight:400;opacity:1}.no:placeholder-shown{border-style:dashed;background:#fafbfe}.no:focus::placeholder{color:transparent}.no:focus{outline:calc(5px*var(--k)) solid #d9b45a;outline-offset:1px}
 #cards .go{height:calc(68px*var(--k));padding:0;color:var(--c);border-color:var(--c)}
-#cards .name{grid-column:2/4;margin:0;font-size:calc(23px*var(--k))}#cards .eg{border:0;background:none;min-height:0;padding:0;font-size:calc(17px*var(--k));line-height:calc(31px*var(--k));font-weight:400;color:#5d6684;text-decoration:underline;text-underline-offset:4px;border-radius:calc(6px*var(--k))}
+#cards .name{grid-column:2/4;margin:0;font-size:calc(23px*var(--k))}#cards .eg,#last{display:block;border:0;background:none;min-height:0;padding:0;font-size:calc(17px*var(--k));line-height:calc(31px*var(--k));font-weight:400;color:#5d6684;text-decoration:underline;text-underline-offset:4px;border-radius:calc(6px*var(--k))}
 #cards .none .name{color:#5d6684;font-weight:400}
 /* 다음에 적을 빈칸 하나에서만 커서가 깜박이고 테두리가 은은하게 빛난다 */
 .no.next:not(:focus){background:linear-gradient(var(--c),var(--c)) calc(50% - 1.2em) 50%/3px .72em no-repeat #fafbfe;animation:caret 1.1s steps(1) infinite,glow 2.2s ease-in-out infinite}
@@ -107,7 +108,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
 </head>
 <body>
 <main id="home">
-  <header><div><h1>미사 반주 도우미</h1><p class="sub">『가톨릭 성가』 번호 기준</p></div><button id="toGuide">사용 방법</button></header>
+  <header><div><h1>미사 반주 도우미</h1><p class="sub">『가톨릭 성가』 번호 기준</p><button id="last" hidden>지난번 번호 다시 넣기</button></div><button id="toGuide">사용 방법</button></header>
   <ul id="cards"></ul>
 </main>
 
@@ -142,7 +143,7 @@ button:not(:disabled):active{background:var(--c)!important;color:#fff!important;
     <div class="gb"><button id="gSkip">건너뛰기</button><button id="gPrev">이전</button><button id="gNext">다음</button></div>
   </div>
 </div>
-<script src="songs.js?v=20261228104546"></script>
-<script src="app.js?v=20261228104546"></script>
+<script src="songs.js?v=20261228105120"></script>
+<script src="app.js?v=20261228105120"></script>
 </body>
 </html>

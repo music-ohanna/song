@@ -1,10 +1,10 @@
 {
  "name": "미사 반주 도우미",
- "short_name":"반주 도우미",
+ "short_name": "반주 도우미",
  "lang": "ko",
  "start_url": "./index.html",
  "scope": "./",
- "display": "standalone",
+ "display": "browser",
  "background_color": "#ffffff",
  "theme_color": "#ffffff",
  "icons": [
